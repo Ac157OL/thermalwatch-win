@@ -1,0 +1,62 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="monitor-token" content="__SESSION__">
+<title>硬件温度监控</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">⌁</span><div><strong>硬件温度监控</strong><small id="machine">正在识别本机</small></div></div><div class="top-actions"><span id="live" role="status">正在连接</span><button id="pause">暂停采集</button></div></header>
+<nav aria-label="功能"><button class="selected" data-tab="overview">实时概览</button><button data-tab="history">历史曲线</button><button data-tab="alerts">告警记录</button><button data-tab="diagnostics">设备诊断</button><button data-tab="settings">设置</button></nav>
+<main>
+<p id="banner" class="banner" hidden></p>
+<section id="overview">
+<div class="hero"><div><p class="eyebrow">温度预警</p><h1 id="risk-name">等待温度采样</h1><p id="risk-detail" class="muted"></p></div><div class="hero-value"><span id="risk-value">—</span><small id="risk-unit"></small></div></div>
+<div class="section-title"><h2>组件监控</h2><span id="updated" class="muted"></span></div>
+<div id="cards" class="cards"></div>
+</section>
+<section id="history" hidden>
+<div class="section-title"><h1>历史曲线</h1><a id="export">导出 CSV</a></div>
+<div class="panel">
+<div class="controls"><label>组件<select id="history-category"></select></label><label>传感器<select id="history-sensor"></select></label><label>时间范围<select id="range"><option value="10">最近 10 分钟</option><option value="60">最近 1 小时</option><option value="1440">最近 24 小时</option><option value="custom">自定义</option></select></label></div>
+<div id="custom" class="controls" hidden><label>开始<input type="datetime-local" id="from"></label><label>结束<input type="datetime-local" id="to"></label></div>
+<button id="query">查询</button><p id="stats" class="muted" role="status"></p>
+<canvas id="chart" height="330" aria-label="传感器时间曲线"></canvas><p id="point" class="muted"></p>
+<section id="incident" hidden aria-labelledby="incident-title">
+<div class="section-title"><h2 id="incident-title">同期读数</h2><button id="clear-incident" type="button">退出告警回看</button></div>
+<p id="incident-status" class="muted" role="status"></p><div id="incident-charts"></div>
+</section>
+<details id="daily"><summary>按本地日期统计</summary><p id="daily-status" class="muted" role="status"></p>
+<table id="daily-table" hidden><thead><tr><th scope="col">日期</th><th scope="col">最低</th><th scope="col">最高</th><th scope="col">平均</th><th scope="col">有效样本</th></tr></thead><tbody></tbody></table>
+</details>
+</div>
+</section>
+<section id="alerts" hidden><div class="section-title"><h1>告警记录</h1><button id="reload-alerts">刷新</button></div><div id="alert-list" class="panel"></div></section>
+<section id="diagnostics" hidden><div class="section-title"><h1>设备诊断</h1><button id="reload-diagnostics">读取 Windows 诊断</button></div><div class="panel"><h2>设备与采集</h2><p id="coverage"></p><ul id="issues"></ul><div id="inventory"></div></div><div class="panel"><h2>最近 7 天系统事件</h2><div id="system-events" class="muted">点击读取 Windows 诊断</div></div></section>
+<section id="settings" hidden>
+<h1>监控设置</h1><form id="settings-form" class="panel">
+<h2>采集与存储</h2><div class="controls">
+<label>采样间隔（秒）<input id="interval" type="number" min="2" max="10" required></label>
+<label>原始数据（天）<input id="rawDays" type="number" min="1" max="90" required></label>
+<label>分钟聚合（天）<input id="aggregateDays" type="number" min="1" max="730" required></label>
+<label>告警保留（天）<input id="alertDays" type="number" min="1" max="730" required></label></div>
+<div class="controls"><label class="check"><input id="sound" type="checkbox">声音提醒</label><label class="check"><input id="autoStart" type="checkbox">登录后自启动</label></div>
+<h2>传感器告警规则</h2><p class="muted">观察阈值请按设备规格和实测情况设置。未配置的传感器仍会记录读数和观察温升趋势。</p>
+<div class="controls"><label>温度传感器<select id="rule-sensor"></select></label><label class="check"><input id="rule-enabled" type="checkbox">启用规则</label></div>
+<div class="controls" id="rule-fields">
+<label>预警（°C）<input id="warn" type="number" step="any" min="-50" max="199"></label>
+<label>严重（°C）<input id="critical" type="number" step="any" min="-49" max="200"></label>
+<label>预警持续（秒）<input id="warnSeconds" type="number" min="0" max="3600"></label>
+<label>严重持续（秒）<input id="criticalSeconds" type="number" min="0" max="3600"></label>
+<label>恢复回滞（°C）<input id="hysteresis" type="number" step="any" min="0" max="30"></label>
+<label>通知冷却（秒）<input id="cooldownSeconds" type="number" min="0" max="86400"></label>
+<label>温升速率（°C/分钟，可选）<input id="risePerMinute" type="number" step="any" min="0.01" max="200"></label></div>
+<button type="submit">保存设置</button><span id="saved" class="muted" role="status"></span>
+</form>
+</section>
+</main>
+</body>
+</html>
